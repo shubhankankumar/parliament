@@ -1,0 +1,6 @@
+# local photo download cache for tools/build_data.py
+.cache/
+# design-tool state
+.hallmark/
+__pycache__/
+*.pyc
