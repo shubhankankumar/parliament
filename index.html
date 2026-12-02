@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inside Sansad</title>
+<meta name="description" content="Walk into India's Lok Sabha and Rajya Sabha in 3D. Every sitting member in their seat, with their official photo.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="data/ls.json" as="fetch" crossorigin>
+<link rel="preload" href="data/ls-people.webp" as="image" crossorigin>
+<link rel="preload" href="models/man.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/woman.glb" as="fetch" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D view of the chamber. Use the search box or the member list to pick a member."></canvas>
+
+<header class="bar">
+  <h1 class="wordmark">Inside Sansad</h1>
+  <div class="switch" role="group" aria-label="Choose a house">
+    <button type="button" class="pill" data-house="ls" aria-pressed="true">Lok Sabha</button>
+    <button type="button" class="pill" data-house="rs" aria-pressed="false">Rajya Sabha</button>
+  </div>
+  <form class="search" role="search" autocomplete="off">
+    <label for="find" class="visually-hidden">Find a member</label>
+    <input id="find" type="search" list="names" placeholder="Find a member or a state" enterkeyhint="search">
+    <datalist id="names"></datalist>
+    <p class="find-msg" id="find-msg" role="status"></p>
+  </form>
+</header>
+
+<details class="info well" id="info">
+  <summary>About this house</summary>
+  <div class="info-body">
+    <h2 id="h-name">Lok Sabha</h2>
+    <p class="info-sub" id="h-sub">House of the People</p>
+    <p id="h-about"></p>
+    <dl class="tally" id="h-tally"></dl>
+    <p class="fine">Seats are grouped by alliance, ruling side on the presiding officer’s right. This is a simulation, not the official seat chart. Members and photos: Parliament of India, sansad.in.</p>
+  </div>
+</details>
+
+<section class="card well" id="card" hidden aria-live="polite">
+  <button type="button" class="close" id="card-close" aria-label="Close member details">Close</button>
+  <div class="portrait" id="card-face"></div>
+  <div class="card-text">
+    <h2 id="card-name"></h2>
+    <p id="card-role"></p>
+    <dl class="facts" id="card-facts"></dl>
+  </div>
+</section>
+
+<footer class="dock">
+  <div class="proceedings" aria-live="polite">
+    <p class="hi" lang="hi">सदन की कार्यवाही चल रही है</p>
+    <p class="now" id="now">The House is assembling.</p>
+  </div>
+  <nav class="views" aria-label="Camera views" id="views"></nav>
+</footer>
+
+<div class="tip" id="tip" hidden></div>
+<div class="state" id="state" role="status">
+  <p class="state-title" id="state-title">Arranging the seats</p>
+  <p class="state-sub" id="state-sub">Loading members and their photos.</p>
+  <button type="button" class="pill pill--primary" id="retry" hidden>Try again</button>
+</div>
+
+<noscript>
+  <div class="state">
+    <p class="state-title">This chamber needs JavaScript</p>
+    <p class="state-sub">India’s Parliament has two houses. The Lok Sabha has 543 members elected directly by voters for five years. The Rajya Sabha has up to 250 members, mostly elected by state legislatures for six years. Turn on JavaScript to walk inside both.</p>
+  </div>
+</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
