@@ -770,7 +770,7 @@ function arrange(cfg, data) {
   else presiding = { id: cfg.key + '-chair', title: '', party: '', state: '', seat: '', face: -1, skin: '#9c6e55', hair: '#d8d4cc', cloth: '#efe9dd', sleeve: '#efe9dd', gender: 'Male', terms: 0, ...cfg.presiding };
   presiding.presiding = true;
 
-  const size = {}; for (const m of members) size[m.party] = (size[m.party] || 0) + 1;
+  const size = Object.create(null); for (const m of members) size[m.party] = (size[m.party] || 0) + 1;
   members.sort((a, b) => {
     const A = alliance(a.party), B = alliance(b.party);
     if (A !== B) return A - B;
@@ -1065,7 +1065,7 @@ function buildHouse(cfg, data, atlas, people) {
 function headWorld(h, i) { return new V3(0, HEAD.y, HEAD.z).addScaledVector(h.liftOff, h.lift[i]).applyMatrix4(h.seatM[i]); }
 
 /* ---------- app state ---------- */
-const cache = {};
+const cache = Object.create(null);
 let house = null;
 let tween = null, tourOn = false, tourAt = 0, tourIdx = 0;
 let highlighted = [];
@@ -1119,7 +1119,7 @@ async function setHouse(key, { memberId } = {}) {
 function fillInfo(h) {
   const { cfg, data } = h;
   $('h-name').textContent = cfg.name; $('h-sub').textContent = cfg.sub; $('h-about').textContent = cfg.about;
-  const counts = [0, 0, 0], party = {};
+  const counts = [0, 0, 0], party = Object.create(null);
   for (const m of data.members) { counts[alliance(m.party)]++; party[m.party] = (party[m.party] || 0) + 1; }
   const [bigP, bigN] = Object.entries(party).sort((a, b) => b[1] - a[1])[0];
   const rows = [['Members sitting now', data.members.length], ['Seats vacant', Math.max(0, cfg.seats - data.members.length)],
@@ -1422,7 +1422,7 @@ document.querySelector('.search').addEventListener('submit', (e) => { e.preventD
 $('find').addEventListener('change', (e) => runSearch(e.target.value));
 $('card-close').addEventListener('click', closeCard);
 addEventListener('keydown', (e) => {
-  if (e.target.closest('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
+  if (e.target.closest?.('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
   if (e.key === 'Escape') closeCard();
   const n = Number(e.key);
   if (house && n >= 1 && n <= house.views.length) $('views').querySelectorAll('[data-view]')[n - 1].click();

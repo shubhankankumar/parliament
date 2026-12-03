@@ -138,8 +138,14 @@ def wiki_portraits(house):
     return found
 
 
+IMAGE_HOSTS = {"sansad.in", "commons.wikimedia.org", "upload.wikimedia.org"}
+
+
 def load(path, url, headers=UA):
     if not os.path.exists(path):
+        p = urllib.parse.urlsplit(url)
+        if p.scheme != "https" or p.hostname not in IMAGE_HOSTS or p.port:  # image URLs come from Wikidata/Wikipedia: fetch only known hosts
+            raise ValueError(f"refusing image URL {url!r}")
         data = get(url, 60, headers)
         with open(path, "wb") as f:
             f.write(data)
