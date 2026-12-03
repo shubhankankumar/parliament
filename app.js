@@ -1186,11 +1186,10 @@ function select(i) {
   if (!m.presiding) facts.push(['Sits with', ALLIANCE[alliance(m.party)]]);
   $('card-facts').replaceChildren(...facts.flatMap(([k, val]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = val; return [dt, dd]; }));
   const faceBox = $('card-face'), hasFace = m.cell != null && m.cell !== h.data.blank;
-  faceBox.style.backgroundImage = hasFace ? `url(data/faces/${m.id}.webp)` : 'none'; // sharp and local, shown until the official photo arrives
-  faceBox.querySelector('img')?.remove();
-  const img = document.createElement('img'); img.alt = m.photo ? `Official photo of ${m.name}` : '';
-  img.onload = () => img.classList.add('is-loaded'); img.onerror = () => img.classList.remove('is-loaded');
-  if (m.photo) { img.src = m.photo; faceBox.append(img); }
+  // local face only: sansad.in sends Cross-Origin-Resource-Policy: same-site, so hot-linked official photos never load here
+  faceBox.style.backgroundImage = hasFace ? `url(data/faces/${m.id}.webp)` : 'none';
+  if (hasFace) { faceBox.setAttribute('role', 'img'); faceBox.setAttribute('aria-label', `Photo of ${m.name}`); }
+  else { faceBox.removeAttribute('role'); faceBox.removeAttribute('aria-label'); }
   $('card').hidden = false;
   // camera: in front of the member, a little above eye level
   const headW = headWorld(h, i);
