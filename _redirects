@@ -1,0 +1,4 @@
+# the site is served from the repo root: keep build tooling and repo files off the public site
+/tools/* / 302
+/.gitignore / 302
+/.gitattributes / 302

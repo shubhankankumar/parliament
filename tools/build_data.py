@@ -297,7 +297,19 @@ def cut_out(im):
     return im
 
 
+def safe(house, m):
+    """API data is untrusted: the id becomes a file name and the photo URL ends up in the page."""
+    if not re.fullmatch(house + r"\d{1,8}", m["id"]):
+        raise ValueError(f"unexpected member id {m['id']!r}")
+    p = urllib.parse.urlsplit(m["photo"])
+    if m["photo"] and (p.scheme != "https" or p.hostname != "sansad.in"):
+        print("  dropping off-site photo URL:", m["name"], file=sys.stderr)
+        m["photo"] = ""
+    return m
+
+
 def build(house, members):
+    members = [safe(house, m) for m in members]
     os.makedirs(CACHE, exist_ok=True)
     os.makedirs(os.path.join(OUT, "faces"), exist_ok=True)
     wiki = wiki_portraits(house)
