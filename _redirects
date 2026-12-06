@@ -2,3 +2,5 @@
 /tools/* / 302
 /.gitignore / 302
 /.gitattributes / 302
+/functions/* / 302
+/_routes.json / 302
