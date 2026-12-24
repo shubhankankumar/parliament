@@ -86,7 +86,7 @@ The site is hosted on Cloudflare Pages, connected to this repository. Every push
 
 ## Security
 
-The site has no logins, no cookies, no forms that send data anywhere, no analytics, and stores nothing about visitors. That removes most of what an attacker would go after. For what is left:
+The site has no logins, no cookies and no forms that send data anywhere. It does count visitors, on the server: each visit to the page records a country and a scrambled ID made from the IP address and browser name. The raw IP address is never stored, nothing is added to the page, and Cloudflare deletes the records after three months. That removes most of what an attacker would go after. For what is left:
 
 - **Only known scripts can run.** The `Content-Security-Policy` header in `_headers` allows scripts from this site, from one pinned three.js version on the CDN, and the single inline import map, matched by its hash. Injected scripts, inline event handlers and `eval` are all blocked by the browser.
 - **The CDN cannot swap the code.** Every three.js file has an integrity hash in the import map. If the CDN ever served a changed file, the browser would refuse to run it.
