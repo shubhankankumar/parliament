@@ -1091,16 +1091,21 @@ async function loadHouse(key) {
   return cache[key];
 }
 
+let wanted = null; // the house asked for last: a slower, earlier load must not replace it
 async function setHouse(key, { memberId } = {}) {
+  wanted = key;
   for (const b of document.querySelectorAll('[data-house]')) b.setAttribute('aria-pressed', String(b.dataset.house === key));
   if (!cache[key]) showState('loading', 'Arranging the seats', `Seating the members of the ${HOUSES[key].name}.`);
   let h;
   try { h = await loadHouse(key); } catch (e) {
     console.error(e);
+    if (wanted !== key) return;
+    wanted = null; // so its button works as a retry too
     showState('error', 'The members did not load', 'Check your connection, then try again.');
     $('retry').onclick = () => setHouse(key, { memberId });
     return;
   }
+  if (wanted !== key) return;
   if (house) { scene.remove(house.group); endSpeech(house); }
   house = h; scene.add(h.group);
   renderer.shadowMap.needsUpdate = true;
@@ -1417,7 +1422,7 @@ function updateHover() {
 }
 
 /* ---------- wiring ---------- */
-for (const b of document.querySelectorAll('[data-house]')) b.addEventListener('click', () => { if (house?.cfg.key !== b.dataset.house) setHouse(b.dataset.house); });
+for (const b of document.querySelectorAll('[data-house]')) b.addEventListener('click', () => { if (wanted !== b.dataset.house) setHouse(b.dataset.house); });
 document.querySelector('.search').addEventListener('submit', (e) => { e.preventDefault(); runSearch($('find').value); });
 $('find').addEventListener('change', (e) => runSearch(e.target.value));
 $('card-close').addEventListener('click', closeCard);
